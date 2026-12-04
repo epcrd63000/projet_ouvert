@@ -243,6 +243,12 @@ model GanttMilestone {
   projectId   String
   name        String
   description String?
+  category    String?
+  assignee    String?
+  progress    Float           @default(0)
+  isGroup     Boolean         @default(false)
+  sortOrder   Int             @default(0)
+  remarks     String?
   startDate   DateTime
   endDate     DateTime
   color       String          @default("#6366f1")
@@ -407,4 +413,3 @@ model ProjectLink {
   @@index([category])
   @@index([isPinned])
 }
-

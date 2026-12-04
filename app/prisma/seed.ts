@@ -58,8 +58,8 @@ async function main() {
     console.log(`     - [${upsertedUser.role}] ${upsertedUser.name} (${upsertedUser.email})`);
   }
 
-  // 4. Peuplement idempotent des 11 jalons Gantt IMT
-  console.log("  📅 Enregistrement des 11 jalons Gantt officiels...");
+  // 4. Peuplement idempotent du planning Gantt détaillé
+  console.log("  📅 Synchronisation du planning Gantt détaillé...");
   for (const milestone of SEED_MILESTONES) {
     const existingMilestone = await prisma.ganttMilestone.findFirst({
       where: {
@@ -78,6 +78,12 @@ async function main() {
           color: milestone.color,
           status: milestone.status,
           isPreloaded: milestone.isPreloaded,
+          category: milestone.category,
+          assignee: "assignee" in milestone ? milestone.assignee : null,
+          progress: milestone.progress,
+          isGroup: milestone.isGroup,
+          sortOrder: milestone.sortOrder,
+          remarks: "remarks" in milestone ? milestone.remarks : null,
         },
       });
     } else {
@@ -89,7 +95,14 @@ async function main() {
       });
     }
   }
-  console.log("     ✓ 11 jalons Gantt synchronisés.");
+  await prisma.ganttMilestone.deleteMany({
+    where: {
+      projectId: project.id,
+      isPreloaded: true,
+      name: { notIn: SEED_MILESTONES.map((milestone) => milestone.name) },
+    },
+  });
+  console.log(`     ✓ ${SEED_MILESTONES.length} lignes Gantt synchronisées.`);
 
   // 5. Peuplement idempotent des modèles IA (AiPrompt)
   console.log("  🤖 Enregistrement des modèles IA par défaut...");
@@ -148,11 +161,11 @@ async function main() {
   const milestoneCount = await prisma.ganttMilestone.count();
   const aiPromptCount = await prisma.aiPrompt.count();
   const linkCount = await prisma.projectLink.count();
-  console.log(`\n📊 Bilan : ${userCount} utilisateurs / 6, ${milestoneCount} jalons / 11, ${aiPromptCount} modèles IA / 3, ${linkCount} liens utiles.`);
+  console.log(`\n📊 Bilan : ${userCount} utilisateurs / 6, ${milestoneCount} lignes Gantt / 32, ${aiPromptCount} modèles IA / 3, ${linkCount} liens utiles.`);
 
-  if (userCount !== 6 || milestoneCount !== 11 || aiPromptCount < 3) {
+  if (userCount !== 6 || milestoneCount !== 32 || aiPromptCount < 3) {
     throw new Error(
-      `Anomalie de seed : attendu 6 users, 11 jalons, au moins 3 modèles IA. Obtenu ${userCount} users, ${milestoneCount} jalons, ${aiPromptCount} modèles IA.`
+      `Anomalie de seed : attendu 6 users, 32 lignes Gantt, au moins 3 modèles IA. Obtenu ${userCount} users, ${milestoneCount} lignes Gantt, ${aiPromptCount} modèles IA.`
     );
   }
 

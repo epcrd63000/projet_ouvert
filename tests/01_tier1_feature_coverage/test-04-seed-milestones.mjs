@@ -2,18 +2,18 @@ import { fetchAllMilestones, closeDatabaseConnection } from "../00_common/db-cli
 import { expectedMilestones } from "../00_common/config.mjs";
 
 /**
- * Test T1.4 : Vérification stricte des 11 jalons Gantt IMT issus du script de seed.
+ * Test T1.4 : Vérification des 32 lignes du planning Gantt issu du script de seed.
  */
 export async function runTest() {
-  console.log("▶ [Tier 1] Test 1.4: Vérification des 11 jalons Gantt seedés...");
+  console.log("▶ [Tier 1] Test 1.4: Vérification des 32 lignes Gantt seedées...");
 
   try {
     const milestones = await fetchAllMilestones();
-    console.log(`  - Nombre de jalons trouvés en base : ${milestones.length} (attendu : 11)`);
+    console.log(`  - Nombre de lignes trouvées en base : ${milestones.length} (attendu : 32)`);
 
-    if (milestones.length !== 11) {
+    if (milestones.length !== 32) {
       throw new Error(
-        `Critère d'acceptation non satisfait: 11 jalons requis, ${milestones.length} trouvés.`
+        `Critère d'acceptation non satisfait: 32 lignes requises, ${milestones.length} trouvées.`
       );
     }
 
@@ -31,7 +31,7 @@ export async function runTest() {
       console.warn(`  ⚠️ Avertissement : ${notPreloaded.length} jalons ont isPreloaded=false.`);
     }
 
-    console.log("  ✓ Les 11 jalons officiels IMT sont présents et validés.");
+    console.log("  ✓ Les 32 lignes du planning Gantt sont présentes et validées.");
     return { name: "T1.4 Jalons Gantt Seedés", passed: true, milestoneCount: milestones.length };
   } finally {
     await closeDatabaseConnection();

@@ -450,7 +450,7 @@ app/src/
 
 ### `/gantt` — Diagramme de Gantt
 
-- Frise chronologique des 11 jalons IMT (préchargés) + jalons ajoutés.
+- Grille Gantt détaillée des 32 lignes du planning Excel + jalons ajoutés.
 - Panneau latéral de détail, création/édition/suppression (édition réservée aux admins dans l'UI).
 - Couleurs, statuts (UPCOMING / IN_PROGRESS / ACHIEVED / MISSED).
 
@@ -643,7 +643,7 @@ Schémas Zod : `createTaskSchema`, `updateTaskSchema`, `assignTaskSchema`, `crea
 
 | Script | Commande | Effet |
 |---|---|---|
-| `seed.ts` | `npm run db:seed` | Seed idempotent : projet, 6 utilisateurs, 11 jalons, 3 prompts, liens. **N'écrase plus les mots de passe existants** (v2.16.3). |
+| `seed.ts` | `npm run db:seed` | Seed idempotent : projet, 6 utilisateurs, 32 lignes Gantt, 3 prompts, liens. **N'écrase plus les mots de passe existants**. |
 | `seed-data.ts` | — | Données de référence (users, jalons, prompts, liens) |
 | `seed-budget.ts` | `npx tsx prisma/seed-budget.ts` | Enveloppes et dépenses de démonstration |
 | `seed-important-infos.ts` | `npx tsx prisma/seed-important-infos.ts` | 3 fiches MINIMOCA (organisation, calendrier, technique) |
