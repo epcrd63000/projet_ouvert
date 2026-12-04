@@ -28,9 +28,9 @@ export async function runTest(): Promise<{
   }
 
   const milestonesCount = seededProject.milestones.length;
-  console.log(`  - Jalons liés au projet seedé : ${milestonesCount} (attendu: 11)`);
-  if (milestonesCount !== 11) {
-    throw new Error(`Incohérence relationnelle : ${milestonesCount} jalons trouvés (11 attendus).`);
+  console.log(`  - Lignes Gantt liées au projet seedé : ${milestonesCount} (attendu: 32)`);
+  if (milestonesCount !== 32) {
+    throw new Error(`Incohérence relationnelle : ${milestonesCount} lignes Gantt trouvées (32 attendues).`);
   }
 
   // Vérification de la relation inverse (Milestone -> Project)

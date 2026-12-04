@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
-import { format, differenceInDays, min, max, addDays } from "date-fns";
+import { format, differenceInDays, addDays } from "date-fns";
 import { fr } from "date-fns/locale/fr";
 import { BarChart3, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,12 @@ interface Milestone {
   id: string;
   name: string;
   description: string | null;
+  category: string | null;
+  assignee: string | null;
+  progress: number;
+  isGroup: boolean;
+  sortOrder: number;
+  remarks: string | null;
   startDate: string;
   endDate: string;
   status: string;
@@ -144,19 +150,19 @@ export default function GanttPage() {
     return <div className="p-8 text-center text-muted-foreground">Chargement...</div>;
   }
 
-  const allDates: Date[] = [];
-  milestones.forEach((m) => {
-    allDates.push(new Date(m.startDate), new Date(m.endDate));
-  });
-  events.forEach((e) => {
-    allDates.push(new Date(e.start));
-  });
-
-  const minDate = allDates.length > 0 ? min(allDates) : new Date();
-  const maxDate = allDates.length > 0 ? addDays(max(allDates), 7) : addDays(new Date(), 30);
-  const totalDays = Math.max(1, differenceInDays(maxDate, minDate));
-
-  const tasks = events.filter((e) => e.type === "task");
+  const timelineStart = new Date("2026-11-16T00:00:00");
+  const timelineEnd = new Date("2027-05-24T00:00:00");
+  const totalDays = differenceInDays(timelineEnd, timelineStart);
+  const weekStarts = [
+    "2026-11-16","2026-11-23","2026-11-30","2026-12-07","2026-12-14","2026-12-21","2026-12-28",
+    "2027-01-04","2027-01-11","2027-01-18","2027-01-25","2027-02-01","2027-02-08","2027-02-15","2027-02-22",
+    "2027-03-01","2027-03-08","2027-03-15","2027-03-22","2027-03-29","2027-04-05","2027-04-12","2027-04-19","2027-04-26",
+    "2027-05-03","2027-05-10","2027-05-17",
+  ].map((date) => new Date(`${date}T00:00:00`));
+  const sortedMilestones = [...milestones].sort(
+    (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.startDate.localeCompare(b.startDate)
+  );
+  const today = new Date();
 
   return (
     <div className="space-y-4">
@@ -173,126 +179,117 @@ export default function GanttPage() {
         </Button>
       </div>
 
-      <div className="bg-card rounded-lg border shadow-sm p-4 overflow-hidden flex flex-col">
-        <div className="flex border-b pb-2 mb-4">
-          <div className="w-[200px] shrink-0 font-semibold text-sm flex items-end">
-            Jalons
-          </div>
-          <div className="flex-1 relative h-8 overflow-hidden">
-            <div className="absolute left-0 bottom-0 text-xs text-muted-foreground font-medium">
-              {format(minDate, "dd MMM yyyy", { locale: fr })}
+      <div className="bg-card rounded-lg border shadow-sm overflow-auto">
+        <div className="min-w-[1440px]">
+          <div className="grid border-b" style={{ gridTemplateColumns: "280px 150px 190px 190px 70px 1404px" }}>
+            <div className="px-3 py-3 text-xs font-semibold border-r">Intitulé / sous-tâche</div>
+            <div className="px-3 py-3 text-xs font-semibold border-r">Attribution</div>
+            <div className="px-3 py-3 text-xs font-semibold border-r">Début</div>
+            <div className="px-3 py-3 text-xs font-semibold border-r">Fin</div>
+            <div className="px-3 py-3 text-xs font-semibold text-center border-r">% fait</div>
+            <div className="grid h-full" style={{ gridTemplateColumns: "repeat(27, 52px)" }}>
+              {weekStarts.map((week) => {
+                const inPast = week <= today && addDays(week, 6) >= today;
+                return (
+                  <div
+                    key={week.toISOString()}
+                    className={`border-r text-center py-2 ${inPast ? "bg-yellow-100 dark:bg-yellow-950/40" : ""}`}
+                  >
+                    <div className="text-[10px] font-semibold">{format(week, "dd MMM", { locale: fr })}</div>
+                  </div>
+                );
+              })}
             </div>
-            <div className="absolute right-0 bottom-0 text-xs text-muted-foreground font-medium">
-              {format(maxDate, "dd MMM yyyy", { locale: fr })}
-            </div>
-            {[25, 50, 75].map((pct) => (
-              <div
-                key={pct}
-                className="absolute top-0 bottom-0 border-l border-border/50 border-dashed"
-                style={{ left: `${pct}%` }}
-              />
-            ))}
           </div>
-        </div>
 
-        <div className="space-y-4">
-          {milestones.length === 0 && (
-            <p className="text-sm text-muted-foreground pl-[200px]">Aucun jalon.</p>
+          {sortedMilestones.length === 0 && (
+            <p className="p-6 text-sm text-muted-foreground">Aucun élément de planning.</p>
           )}
-          {milestones.map((m) => {
-            const startOffset = Math.max(0, differenceInDays(new Date(m.startDate), minDate));
-            const duration = Math.max(1, differenceInDays(new Date(m.endDate), new Date(m.startDate)));
-            const leftPercent = (startOffset / totalDays) * 100;
-            const widthPercent = (duration / totalDays) * 100;
+
+          {sortedMilestones.map((m) => {
+            const start = new Date(m.startDate);
+            const end = new Date(m.endDate);
+            const startOffset = differenceInDays(start, timelineStart);
+            const duration = Math.max(1, differenceInDays(end, start) + 1);
+            const leftPercent = Math.max(0, (startOffset / totalDays) * 100);
+            const widthPercent = Math.min(100 - leftPercent, (duration / totalDays) * 100);
+            const progress = Math.max(0, Math.min(1, m.progress ?? 0));
 
             return (
-              <div key={m.id} className="flex group items-center">
-                <div className="w-[200px] shrink-0 text-sm pr-4 truncate" title={m.name}>
+              <div
+                key={m.id}
+                className={`grid min-h-11 items-stretch border-b ${m.isGroup ? "bg-muted/50 font-semibold" : "bg-card"}`}
+                style={{ gridTemplateColumns: "280px 150px 190px 190px 70px 1404px" }}
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedItem({
+                      id: m.id,
+                      type: "milestone",
+                      title: m.name,
+                      description: m.remarks || m.description || "Aucune description",
+                      start: m.startDate,
+                      end: m.endDate,
+                      status: m.status,
+                    })
+                  }
+                  className={`px-3 py-2 text-left text-xs border-r truncate ${m.isGroup ? "" : "pl-6"}`}
+                  title={m.name}
+                >
                   {m.name}
+                </button>
+                <div className="px-3 py-2 text-xs border-r truncate" title={m.assignee || ""}>
+                  {m.assignee || "—"}
                 </div>
-                <div className="flex-1 relative h-8 bg-muted/20 rounded">
-                  {[25, 50, 75].map((pct) => (
+                <div className="px-3 py-2 text-xs border-r">{format(start, "dd/MM/yyyy")}</div>
+                <div className="px-3 py-2 text-xs border-r">{format(end, "dd/MM/yyyy")}</div>
+                <div className="px-2 py-2 text-xs text-center border-r">
+                  {Math.round(progress * 100)} %
+                </div>
+                <div className="relative h-full min-h-11">
+                  {weekStarts.map((week) => (
                     <div
-                      key={pct}
-                      className="absolute top-0 bottom-0 border-l border-border/30 border-dashed"
-                      style={{ left: `${pct}%` }}
+                      key={week.toISOString()}
+                      className={`absolute top-0 bottom-0 border-r ${
+                        week <= today && addDays(week, 6) >= today ? "bg-yellow-100/70 dark:bg-yellow-950/20" : ""
+                      }`}
+                      style={{ left: `${(differenceInDays(week, timelineStart) / totalDays) * 100}%`, width: `${(7 / totalDays) * 100}%` }}
                     />
                   ))}
                   <div
+                    className="absolute top-2 h-7 cursor-pointer overflow-hidden rounded"
+                    style={{
+                      left: `${leftPercent}%`,
+                      width: `${Math.max(widthPercent, 0.5)}%`,
+                      backgroundColor: m.isGroup ? "#94a3b8" : "#dbe4ef",
+                      minWidth: "8px",
+                    }}
                     onClick={() =>
                       setSelectedItem({
                         id: m.id,
                         type: "milestone",
                         title: m.name,
-                        description: m.description || "Aucune description",
+                        description: m.remarks || m.description || "Aucune description",
                         start: m.startDate,
                         end: m.endDate,
                         status: m.status,
                       })
                     }
-                    className="absolute h-full rounded flex items-center px-2 text-xs text-white font-medium cursor-pointer transition-transform hover:scale-[1.01] hover:shadow-md"
-                    style={{
-                      left: `${leftPercent}%`,
-                      width: `${Math.max(widthPercent, 1)}%`,
-                      backgroundColor: m.color || "#6366f1",
-                      minWidth: "12px",
-                    }}
-                    title={`${m.name} (${format(new Date(m.startDate), "dd/MM")} - ${format(
-                      new Date(m.endDate),
-                      "dd/MM"
-                    )})`}
+                    title={`${m.name} — ${Math.round(progress * 100)} %`}
                   >
-                    <span className="truncate w-full drop-shadow-sm opacity-0 md:opacity-100">
-                      {m.name}
-                    </span>
+                    <div
+                      className="h-full"
+                      style={{
+                        width: `${progress * 100}%`,
+                        backgroundColor: m.color || "#6366f1",
+                      }}
+                    />
                   </div>
                 </div>
               </div>
             );
           })}
-
-          <div className="border-t pt-4 mt-6">
-            <h3 className="font-semibold text-sm mb-4">Échéances des tâches</h3>
-            {tasks.length === 0 && (
-              <p className="text-sm text-muted-foreground">Aucune tâche avec date d&apos;échéance.</p>
-            )}
-            {tasks.map((t) => {
-              const startOffset = Math.max(0, differenceInDays(new Date(t.start), minDate));
-              const leftPercent = (startOffset / totalDays) * 100;
-
-              return (
-                <div key={t.id} className="flex group items-center mb-2">
-                  <div
-                    className="w-[200px] shrink-0 text-sm pr-4 truncate text-muted-foreground"
-                    title={t.title}
-                  >
-                    {t.title}
-                  </div>
-                  <div className="flex-1 relative h-6 bg-muted/20 rounded">
-                    {[25, 50, 75].map((pct) => (
-                      <div
-                        key={pct}
-                        className="absolute top-0 bottom-0 border-l border-border/30 border-dashed"
-                        style={{ left: `${pct}%` }}
-                      />
-                    ))}
-                    <div
-                      onClick={() =>
-                        setSelectedItem({
-                          type: "task",
-                          title: t.title,
-                          start: t.start,
-                        })
-                      }
-                      className="absolute h-4 w-4 rounded-full bg-indigo-500 shadow-sm cursor-pointer hover:scale-125 transition-transform top-1"
-                      style={{ left: `calc(${leftPercent}% - 8px)` }}
-                      title={`${t.title} (${format(new Date(t.start), "dd/MM")})`}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
       </div>
 

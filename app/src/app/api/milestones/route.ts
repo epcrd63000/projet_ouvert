@@ -51,7 +51,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Projet introuvable" }, { status: 404 });
     }
 
-    const { name, description, startDate, endDate, color, status } = parsed.data;
+    const {
+      name,
+      description,
+      startDate,
+      endDate,
+      color,
+      status,
+      category,
+      assignee,
+      progress,
+      isGroup,
+      sortOrder,
+      remarks,
+    } = parsed.data;
 
     // Création du jalon et de son événement calendrier lié
     const milestone = await prisma.ganttMilestone.create({
@@ -63,6 +76,12 @@ export async function POST(request: NextRequest) {
         endDate: new Date(endDate),
         color,
         status,
+        category,
+        assignee,
+        progress,
+        isGroup,
+        sortOrder,
+        remarks,
         events: {
           create: {
             projectId: project.id,

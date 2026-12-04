@@ -25,19 +25,15 @@ export const expectedUsers = [
 // Mots de passe de test autorisés pour le seed
 export const testPasswords = ["password123", "password"];
 
-// Liste des 11 jalons officiels IMT attendus
+// Liste des 32 lignes du planning Gantt détaillé attendu
 export const expectedMilestones = [
-  "TD N°1",
-  "Amphi Validation positionnement",
-  "TD N°2",
-  "Séance Libre N°1",
-  "TD N°3",
-  "MEETING — Convention & Cahier des charges",
-  "Séances Libres N°3 à N°7",
-  "AUDIT",
-  "Séances Libres N°8 à N°16",
-  "Soutenance Vague 1",
-  "Soutenance Vague 2 + Trophée",
+  "JALONS ET LIVRABLES","Cahier des charges","Petcha kutcha",
+  "Audit (oral intervenant extérieur) – réalisation présentation","Audit (oral intervenant extérieur) – passage",
+  "Rapport final","Poster projet ouvert","Soutenance – réalisation présentation","Soutenance – passage","Vidéo trophée inter-projet",
+  "ASSEMBLAGE","Foils","Système de safrans","Partie centrale et quille","Tableau arrière, support électronique","Trappes","Pont","Finition",
+  "ÉLECTRONIQUE","Programmation","Essais hors bateau","Installation des composants","Électronique safran","Électronique voiles",
+  "ESTHÉTIQUE","Voiles","Analyse sous-traitants et budget (résine)","Peinture",
+  "PRÉPARATION ENVOI","Analyse livraison","Essai du mode de livraison","Envoi",
 ];
 
 // Liste des tables attendues dans la base de données PostgreSQL

@@ -57,12 +57,12 @@ async function verifyDatabase() {
 
   // 4. Contrôle du nombre de jalons Gantt
   const milestoneCount = await prisma.ganttMilestone.count();
-  console.log(`\n2. Décompte Jalons Gantt : ${milestoneCount} (attendu: 11)`);
-  if (milestoneCount !== 11) {
-    console.error("   ❌ Échec : Le nombre de jalons est différent de 11.");
+  console.log(`\n2. Décompte lignes Gantt : ${milestoneCount} (attendu: 32)`);
+  if (milestoneCount !== 32) {
+    console.error("   ❌ Échec : Le nombre de lignes Gantt est différent de 32.");
     hasErrors = true;
   } else {
-    console.log("   ✅ Succès : Exactement 11 jalons Gantt enregistrés.");
+    console.log("   ✅ Succès : Les 32 lignes du planning Gantt sont enregistrées.");
   }
 
   // 5. Contrôle des tables dans le schéma public
